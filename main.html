@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Home</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Smart Home</h1>
+<div class="controls">
+    <button id="startBtn">Start</button>
+    <button id="stopBtn">Stop</button>
+    <button id="updateOnceBtn">Update Once</button>
+    <button id="clearLogBtn">Clear Log</button>
+</div>
+<div class="cards">
+    <div class="card">
+        <h2>Lights</h2>
+        <p id="lightsStatus" class="big">OFF</p>
+        <button id="toggleLights" class="green">OFF</button>
+    </div>
+    <div class="card">
+        <h2>Temperature</h2>
+        <p id="tempValue" class="big">22°C</p>
+        <button id="comfortStatus" class="green">COMFORTABLE</button>
+    </div>
+    <div class="card">
+        <h2>Security</h2>
+        <p id="securityStatus" class="big">Armed</p>
+        <button id="securityBtn" class="green">ENABLED</button>
+    </div>
+</div>
+<div class="icons">
+    <div class="icons">
+    <img src="https://cdn-icons-png.flaticon.com/512/69/69524.png" width="60">
+     </div>
+</div>
+<textarea id="logArea" readonly></textarea>
+<script src="script.js"></script>
+</body>
+</html>
+
+style.css
+body {
+    background: #e4f1e7;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+}
+h1 {
+    margin-top: 20px;
+    font-size: 32px;
+}
+.controls button {
+    margin: 10px
+    padding: 10px 20px;
+    border: none;
+    background: #c7dccc;
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 15px;
+}
+.cards {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+    gap: 25px;
+}
+.card {
+    background: white;
+    padding: 25px;
+    width: 230px;
+    border-radius: 15px;
+    box-shadow: 0 0 10px #c7dccc;
+}
+.big {
+    font-size: 28px;
+    margin: 15px 0;
+    font-weight: bold;
+}
+.green {
+    background: #3eb65d;
+    color: white;
+    padding: 8px 18px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+}
+textarea {
+    width: 80%;
+    height: 200px;
+    margin-top: 30px;
+    border-radius: 10px;
+    padding: 10px;
+    border: 1px solid #ccc;
+}
+.icons {
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+}
+style.js
+let interval = null;
+// Virtual sensor states
+let lightsOn = false;
+let temperature = 22;
+let securityArmed = true;
+function log(message) {
+    const logArea = document.getElementById("logArea");
+    logArea.value += `[${new Date().toLocaleTimeString()}] ${message}\n`;
+    logArea.scrollTop = logArea.scrollHeight;
+}
+function updateDashboard() {
+    // Light sensor simulation
+    lightsOn = Math.random() > 0.5;
+    document.getElementById("lightsStatus").innerText = lightsOn ? "ON" : "OFF";
+    document.getElementById("toggleLights").innerText = lightsOn ? "ON" : "OFF";
+    // Temperature sensor simulation
+    temperature = Math.floor(Math.random() * 8) + 20; // 20–27
+    document.getElementById("tempValue").innerText = `${temperature}°C`;
+
+    document.getElementById("comfortStatus").innerText =
+        temperature >= 21 && temperature <= 25 ? "COMFORTABLE" : "HOT / COLD";
+    // Security sensor simulation
+    securityArmed = Math.random() > 0.3;
+    document.getElementById("securityStatus").innerText = securityArmed ? "Armed" : "Disarmed";
+    document.getElementById("securityBtn").innerText = securityArmed ? "ENABLED" : "DISABLED";
+    log(
+        `Lights ${lightsOn ? "ON" : "OFF"} | Temp ${temperature}°C | Security ${securityArmed ? "Armed" : "Disarmed"}`
+    );
+}
+document.getElementById("startBtn").onclick = () => {
+    if (!interval) {
+        interval = setInterval(updateDashboard, 1000);
+        log("Auto update started");
+    }
+};
+document.getElementById("stopBtn").onclick = () => {
+    clearInterval(interval);
+    interval = null;
+    log("Auto update stopped");
+};
+document.getElementById("updateOnceBtn").onclick = () => {
+    updateDashboard();
+};
+document.getElementById("clearLogBtn").onclick = () => {
+    document.getElementById("logArea").value = "";
+};
